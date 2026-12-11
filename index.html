@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wiki: Análisis de Textos Informativos (Parte I) - Hernan Camilo Bocanegra Guevara</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --navy: #0F2C59;
+  --navy-dark: #0A1F42;
+  --emerald: #1B6B5A;
+  --emerald-light: #E8F3F0;
+  --bg: #F2F4F7;
+  --surface: #FFFFFF;
+  --paper: #F8FAFC;
+  --text: #1B2433;
+  --muted: #5B6678;
+  --border: #DDE3EA;
+  --danger: #B42318;
+  --danger-bg: #FDF1EF;
+  --font-body: 'Public Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  font-size: 1rem;
+}
+
+:focus-visible { outline: 3px solid var(--emerald); outline-offset: 2px; }
+
+.container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+/* Barra de progreso */
+.reading-progress {
+  position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+  background: var(--emerald); z-index: 1000; transition: width 0.15s ease-out;
+}
+
+/* Encabezado */
+.wiki-header {
+  background:
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.035) 0 2px, transparent 2px 14px),
+    var(--navy-dark);
+  color: #FFFFFF;
+  padding: 56px 0 52px;
+  border-bottom: 6px solid var(--emerald);
+}
+
+.header-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.badge {
+  display: inline-block;
+  border: 1px solid rgba(167, 243, 208, 0.55);
+  color: #A7F3D0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 4px 14px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+
+.wiki-header h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.2vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin-bottom: 14px;
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  color: #CBD5E1;
+  max-width: 52ch;
+  margin-bottom: 26px;
+}
+
+.meta-pills { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+
+.meta-pills span {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  color: #E2E8F0;
+}
+
+.meta-pills strong { color: #FFFFFF; font-weight: 600; }
+
+.hero-svg {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  display: block;
+  margin-left: auto;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.35));
+}
+
+/* Navegación */
+.wiki-nav {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 900;
+}
+
+.nav-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+}
+
+.nav-tabs { display: flex; flex-wrap: wrap; gap: 2px; }
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font: 600 0.93rem var(--font-body);
+  padding: 16px 14px 13px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.tab-btn:hover { color: var(--navy); }
+.tab-btn.active { color: var(--navy); border-bottom-color: var(--emerald); }
+
+.search-box input {
+  font: 0.93rem var(--font-body);
+  padding: 9px 14px 9px 38px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  width: 280px;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235B6678' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") no-repeat 14px center;
+  outline: none;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.search-box input:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+
+/* Contenido */
+.main-content { padding-top: 44px; padding-bottom: 64px; }
+
+.wiki-section { display: none; margin-bottom: 56px; animation: fadeIn 0.25s ease; }
+.wiki-section.active-section { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.section-header {
+  margin-bottom: 26px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-tag { display: block; font-size: 0.92rem; font-weight: 600; color: var(--emerald); margin-bottom: 2px; }
+
+.section-header h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--navy);
+}
+
+/* Tarjetas */
+.cards-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+.cards-two-col .card { margin-bottom: 0; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 28px 30px;
+  box-shadow: 0 1px 2px rgba(15, 44, 89, 0.05);
+  margin-bottom: 24px;
+}
+
+.card h3 {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--navy);
+  margin-bottom: 12px;
+}
+
+.card p, .lead-text { max-width: 72ch; }
+
+.accent-card {
+  background: var(--emerald-light);
+  border-color: #BFE0D7;
+  border-left: 5px solid var(--emerald);
+}
+
+.table-card { padding: 0; overflow: hidden; }
+
+.sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 22px;
+  margin-top: 14px;
+}
+
+.sheet-grid > div { border-top: 2px solid var(--navy); padding-top: 10px; }
+.sheet-grid .label { display: block; font-size: 0.88rem; font-weight: 500; color: var(--muted); }
+.sheet-grid p { font-weight: 600; color: var(--navy); line-height: 1.45; margin-top: 2px; }
+
+/* Comparativa: el elemento protagonista de la página */
+.comparison-banner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.comp-side {
+  padding: 24px 26px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-left-width: 6px;
+  background: var(--surface);
+}
+
+.comp-false { background: var(--danger-bg); border-color: #F5C6C0; border-left-color: var(--danger); }
+.comp-true { background: var(--emerald-light); border-color: #BFE0D7; border-left-color: var(--emerald); }
+
+.comp-side h4 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; margin: 14px 0 6px; color: var(--navy); }
+.comp-side p { font-size: 0.95rem; }
+
+.comp-divider {
+  background: var(--navy);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-weight: 700;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  box-shadow: 0 0 0 5px var(--bg);
+}
+
+/* Sellos */
+.status-pill {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 3px 11px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+}
+
+.status-pill.danger { color: var(--danger); transform: rotate(-2deg); }
+.status-pill.success { color: var(--emerald); transform: rotate(1.5deg); }
+
+/* Listas y acordeón */
+.detail-list { list-style: none; display: flex; flex-direction: column; gap: 16px; max-width: 78ch; }
+.detail-list li { padding-left: 16px; border-left: 3px solid var(--emerald); }
+.detail-list strong { color: var(--navy); }
+
+.card-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.card-top-row h3 { margin-bottom: 0; flex: 1 1 320px; }
+.lead-text { margin-bottom: 20px; color: #334155; }
+
+.btn-outline {
+  background: transparent;
+  border: 1.5px solid var(--navy);
+  color: var(--navy);
+  padding: 7px 14px;
+  border-radius: 6px;
+  font: 600 0.88rem var(--font-body);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.btn-outline:hover { background: var(--navy); color: #FFFFFF; }
+
+.accordion-list { display: flex; flex-direction: column; gap: 12px; }
+
+.accordion-item { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.accordion-item.open { border-color: #BFE0D7; }
+
+.accordion-header {
+  width: 100%;
+  background: var(--surface);
+  border: none;
+  padding: 16px 20px;
+  text-align: left;
+  font: 600 1rem/1.45 var(--font-body);
+  color: var(--navy);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.accordion-header:hover { background: var(--paper); }
+.accordion-item.open .accordion-header { background: var(--emerald-light); }
+
+.acc-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--navy);
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.accordion-item.open .acc-icon { background: var(--emerald); border-color: var(--emerald); color: #FFFFFF; }
+
+.accordion-body { display: none; padding: 18px 20px 22px; border-top: 1px solid var(--border); }
+.accordion-item.open .accordion-body { display: block; animation: fadeIn 0.2s ease; }
+.accordion-body p { max-width: 70ch; }
+
+code {
+  background: #EAEFF5;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.88em;
+  color: var(--navy);
+}
+
+/* Tabla */
+.table-responsive { overflow-x: auto; }
+
+.wiki-table { width: 100%; border-collapse: collapse; font-size: 0.93rem; min-width: 900px; }
+
+.wiki-table th {
+  background: var(--navy);
+  color: #FFFFFF;
+  text-align: left;
+  padding: 14px 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wiki-table td { padding: 18px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.wiki-table td:first-child { background: var(--emerald-light); }
+
+.compact-list { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.compact-list li::marker { color: var(--emerald); font-weight: 700; }
+.muted { color: var(--muted); font-size: 0.86rem; }
+
+/* Patrones */
+.patterns-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 6px; }
+
+.pattern-card { background: var(--paper); border: 1px solid var(--border); border-radius: 8px; padding: 22px 24px; }
+
+.pattern-num { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--emerald); line-height: 1; margin-bottom: 10px; }
+.pattern-card h4 { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; line-height: 1.35; color: var(--navy); margin-bottom: 8px; }
+.pattern-card p { font-size: 0.95rem; }
+
+/* Bibliografía */
+.biblio-list { display: flex; flex-direction: column; gap: 16px; }
+
+.biblio-item { padding: 18px 22px; border: 1px solid var(--border); border-left: 5px solid var(--navy); border-radius: 6px; background: var(--paper); }
+
+.citation-text { margin-bottom: 14px; padding-left: 2rem; text-indent: -2rem; max-width: 80ch; }
+
+.biblio-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.btn-link {
+  display: inline-block;
+  text-decoration: none;
+  background: var(--emerald);
+  color: #FFFFFF;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.btn-link:hover { background: #145345; }
+
+.btn-copy {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  color: var(--navy);
+  font: 600 0.86rem var(--font-body);
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.btn-copy:hover { border-color: var(--navy); }
+
+/* Búsqueda */
+mark.search-hit { background: #FDE68A; color: #0F172A; padding: 0 2px; border-radius: 3px; }
+
+/* Pie de página */
+.wiki-footer {
+  background: var(--navy-dark);
+  color: #CBD5E1;
+  text-align: center;
+  padding: 34px 0;
+  font-size: 0.92rem;
+  border-top: 6px solid var(--emerald);
+}
+
+.wiki-footer strong { color: #FFFFFF; }
+
+/* Pantallas pequeñas */
+@media (max-width: 820px) {
+  .header-grid, .cards-two-col, .comparison-banner { grid-template-columns: 1fr; }
+  .hero-svg { margin: 0 auto; max-width: 300px; }
+  .comp-divider { margin: 0 auto; }
+  .search-box { width: 100%; padding-bottom: 12px; }
+  .search-box input { width: 100%; }
+  .nav-tabs { flex-wrap: nowrap; overflow-x: auto; width: 100%; }
+  .tab-btn { white-space: nowrap; }
+  .card { padding: 22px 20px; }
+}
+
+/* Impresión */
+@media print {
+  .reading-progress, .wiki-nav, .btn-outline, .btn-copy, .biblio-actions { display: none !important; }
+  .wiki-section { display: block !important; }
+  .accordion-body { display: block !important; }
+  body { background: #FFFFFF; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+  </style>
+</head>
+<body>
+  <!-- Barra superior de progreso de lectura -->
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Encabezado principal / Banner -->
+  <header class="wiki-header">
+    <div class="container header-grid">
+      <div class="header-text">
+        <span class="badge">Habilidades para lecto-escritura · 2026</span>
+        <h1>Proyecto Wiki: Análisis de Textos Informativos (Parte I)</h1>
+        <p class="subtitle">
+          Verificación crítica de noticias falsas sobre la labor de la Policía Nacional de Colombia
+        </p>
+        <div class="meta-pills">
+          <span><strong>Estudiante:</strong> Hernan Camilo Bocanegra Guevara</span>
+          <span><strong>Modalidad:</strong> Individual</span>
+          <span><strong>Curso:</strong> Habilidades para lecto-escritura</span>
+          <span><strong>Año:</strong> 2026</span>
+        </div>
+      </div>
+
+      <!-- Ilustración vectorial académica integrada -->
+      <div class="header-visual" aria-hidden="true">
+        <svg viewBox="0 0 360 220" class="hero-svg" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="15" width="340" height="190" rx="16" fill="#163A70" stroke="#2B5B9E" stroke-width="2"/>
+          <!-- Tarjeta de noticia verificada -->
+          <rect x="35" y="42" width="130" height="136" rx="10" fill="#FFFFFF"/>
+          <rect x="48" y="56" width="75" height="10" rx="5" fill="#0F2C59"/>
+          <rect x="48" y="74" width="104" height="7" rx="3.5" fill="#CBD5E1"/>
+          <rect x="48" y="87" width="92" height="7" rx="3.5" fill="#CBD5E1"/>
+          <circle cx="100" cy="134" r="24" fill="#E6F4F1"/>
+          <path d="M89 134l7 7 15-15" stroke="#1B6B5A" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Tarjeta de noticia falsa -->
+          <rect x="195" y="42" width="130" height="136" rx="10" fill="#FFFFFF"/>
+          <rect x="208" y="56" width="75" height="10" rx="5" fill="#B91C1C"/>
+          <rect x="208" y="74" width="104" height="7" rx="3.5" fill="#CBD5E1"/>
+          <rect x="208" y="87" width="88" height="7" rx="3.5" fill="#CBD5E1"/>
+          <circle cx="260" cy="134" r="24" fill="#FEE2E2"/>
+          <path d="M251 125l18 18M269 125l-18 18" stroke="#DC2626" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <!-- Lupa central -->
+          <circle cx="180" cy="110" r="38" fill="rgba(255,255,255,0.14)" stroke="#34D399" stroke-width="5"/>
+          <line x1="208" y1="138" x2="236" y2="166" stroke="#34D399" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barra de navegación de páginas tipo Wiki -->
+  <nav class="wiki-nav" aria-label="Navegación de la Wiki">
+    <div class="container nav-wrapper">
+      <div class="nav-tabs" role="tablist">
+        <button class="tab-btn active" data-target="all" role="tab" aria-selected="true">Vista Completa</button>
+        <button class="tab-btn" data-target="inicio" role="tab" aria-selected="false">Inicio</button>
+        <button class="tab-btn" data-target="caso" role="tab" aria-selected="false">1. Caso Analizado y Crítica</button>
+        <button class="tab-btn" data-target="tabla" role="tab" aria-selected="false">2. Tabla de Verificación</button>
+        <button class="tab-btn" data-target="patrones" role="tab" aria-selected="false">3. Patrones y Fuentes</button>
+      </div>
+      <div class="search-box">
+        <input type="search" id="wikiSearch" placeholder="Buscar en la wiki (ej. Ley 906, cédula)..." aria-label="Buscar en la wiki">
+      </div>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- ==================== SECCIÓN 1: INICIO ==================== -->
+    <section id="inicio" class="wiki-section active-section">
+      <div class="section-header">
+        <span class="section-tag">Página 1 · Presentación del Proyecto</span>
+        <h2>Introducción y Objetivo</h2>
+      </div>
+
+      <div class="cards-two-col">
+        <article class="card">
+          <h3>Introducción</h3>
+          <p>
+            En el entorno digital actual, las cadenas de mensajería instantánea y las redes sociales facilitan la difusión acelerada de contenidos engañosos que suplantan la identidad de instituciones públicas. Esta wiki documenta, analiza y desmiente una <em>fake news</em> reciente vinculada con la labor de la Policía Nacional en Colombia, aplicando estrategias de lectura crítica y contraste directo con comunicados institucionales y normas legales vigentes.
+          </p>
+        </article>
+
+        <article class="card accent-card">
+          <h3>Objetivo del proyecto</h3>
+          <p>
+            Reconocer, documentar y analizar noticias falsas sobre la labor policial, aplicando estrategias de lectura crítica y argumentación basada en fuentes oficiales y verificables para fortalecer la capacidad de verificación y la responsabilidad comunicativa.
+          </p>
+        </article>
+      </div>
+
+      <article class="card info-sheet">
+        <h3>Ficha Técnica de la Actividad</h3>
+        <div class="sheet-grid">
+          <div>
+            <span class="label">Autor</span>
+            <p>Hernan Camilo Bocanegra Guevara</p>
+          </div>
+          <div>
+            <span class="label">Modalidad de desarrollo</span>
+            <p>Individual</p>
+          </div>
+          <div>
+            <span class="label">Asignatura</span>
+            <p>Habilidades para lecto-escritura</p>
+          </div>
+          <div>
+            <span class="label">Metodología aplicada</span>
+            <p>Lectura crítica y contraste documental sin herramientas automatizadas</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== SECCIÓN 2: CASO ANALIZADO Y CRÍTICA ==================== -->
+    <section id="caso" class="wiki-section active-section">
+      <div class="section-header">
+        <span class="section-tag">Página 2 · Fases 1 y 2</span>
+        <h2>Exploración Inicial y Análisis Individual</h2>
+      </div>
+
+      <!-- Comparativa visual -->
+      <div class="comparison-banner">
+        <div class="comp-side comp-false">
+          <span class="status-pill danger">Contenido Viral Engañoso</span>
+          <h4>Panfleto en Facebook y WhatsApp</h4>
+          <p>Uso no autorizado de escudos institucionales, lenguaje alarmista y supuestas órdenes judiciales verbales a domicilio.</p>
+        </div>
+        <div class="comp-divider">VS</div>
+        <div class="comp-side comp-true">
+          <span class="status-pill success">Verificación Oficial y Legal</span>
+          <h4>Policía Nacional y Ley 906 de 2004</h4>
+          <p>Desmentido institucional expreso y exigencia constitucional de orden escrita emitida por fiscal competente.</p>
+        </div>
+      </div>
+
+      <!-- Fase 1 -->
+      <article class="card">
+        <h3>Fase 1. Identificación de la noticia falsa seleccionada</h3>
+        <ul class="detail-list">
+          <li>
+            <strong>Titular del contenido falso:</strong>
+            <em>«¡Urgente! Están asaltando a domicilio con orden judicial, conocen hasta tu número de cédula»</em>.
+          </li>
+          <li>
+            <strong>Medio y fecha de circulación:</strong>
+            Cadena viral difundida en grupos públicos de Facebook y mensajería instantánea (WhatsApp) en Colombia, con un repunte documentado entre abril y mayo de 2026.
+          </li>
+          <li>
+            <strong>Descripción del contenido:</strong>
+            Circula como un panfleto digital que incorpora en la parte superior los logotipos oficiales de la Policía Nacional de Colombia y de la Red de Participación Cívica. El texto asegura que bandas delincuenciales se presentan en las viviendas vistiendo ropa de civil, exhibiendo credenciales falsas y alegando tener una «orden judicial» para entregar un escrito o revisar el inmueble, advirtiendo que conocen el nombre completo y el número de cédula del ciudadano para intimidarlo y entrar a robar.
+          </li>
+        </ul>
+      </article>
+
+      <!-- Fase 2 -->
+      <article class="card">
+        <div class="card-top-row">
+          <h3>Fase 2. Análisis crítico y justificación de su falsedad</h3>
+          <button type="button" class="btn-outline" id="toggleAllArgs">Contraer / Expandir argumentos</button>
+        </div>
+        <p class="lead-text">
+          Al examinar rigurosamente la pieza gráfica sin recurrir a herramientas automatizadas de verificación, se comprueba que se trata de un montaje falso por cuatro razones documentales y jurídicas:
+        </p>
+
+        <div class="accordion-list">
+          <div class="accordion-item open">
+            <button class="accordion-header" type="button">
+              <span>1. Desmentido oficial y uso no autorizado de emblemas institucionales</span>
+              <span class="acc-icon">−</span>
+            </button>
+            <div class="accordion-body">
+              <p>
+                La Oficina de Prensa de la Dirección General de la Policía Nacional de Colombia confirmó oficialmente que dicha alerta es un montaje y que la institución nunca emitió ese comunicado, advirtiendo además que sus logotipos fueron empleados sin autorización. Toda comunicación preventiva oficial de la Policía Nacional se divulga exclusivamente mediante su portal institucional (<code>policia.gov.co</code>) y sus canales verificados, donde no existe ningún boletín con ese contenido.
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item open">
+            <button class="accordion-header" type="button">
+              <span>2. Inconsistencia con el procedimiento legal de registro y allanamiento en Colombia</span>
+              <span class="acc-icon">−</span>
+            </button>
+            <div class="accordion-body">
+              <p>
+                El mensaje afirma que particulares pueden exigir el ingreso inmediato a un domicilio invocando una supuesta «orden judicial» verbal o de entrega de escritos bajo amenaza de problemas legales. De acuerdo con el <strong>artículo 28 de la Constitución Política</strong> y los <strong>artículos 219 y 220 de la Ley 906 de 2004 (Código de Procedimiento Penal)</strong>, en Colombia un registro y allanamiento solo procede mediante orden escrita expedida por un fiscal delegado dentro de una investigación formal, con motivos fundados y determinación precisa del inmueble, y debe ser ejecutado por funcionarios de policía judicial plenamente identificados, nunca de manera indiscriminada ni mediante intimidación domiciliaria.
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item open">
+            <button class="accordion-header" type="button">
+              <span>3. Ausencia de trazabilidad administrativa</span>
+              <span class="acc-icon">−</span>
+            </button>
+            <div class="accordion-body">
+              <p>
+                Todo comunicado real de la Policía Nacional incluye número de boletín, fecha de expedición, unidad policial emisora (dirección o comando metropolitano) y firma o sello institucional. El panfleto viral carece por completo de fecha, radicado, ciudad de origen o dependencia responsable.
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item open">
+            <button class="accordion-header" type="button">
+              <span>4. Bulo transnacional reciclado</span>
+              <span class="acc-icon">−</span>
+            </button>
+            <div class="accordion-body">
+              <p>
+                El texto exacto ha circulado de manera intermitente desde 2010–2011 en países como España, México, Argentina, Chile y Costa Rica, cambiando únicamente el escudo policial de cada país para simular cercanía local.
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== SECCIÓN 3: TABLA DE VERIFICACIÓN ==================== -->
+    <section id="tabla" class="wiki-section active-section">
+      <div class="section-header">
+        <span class="section-tag">Página 3 · Fase 3</span>
+        <h2>Tabla Consolidada de Registro y Verificación</h2>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-responsive">
+          <table class="wiki-table">
+            <thead>
+              <tr>
+                <th>Integrante</th>
+                <th>Título de la noticia</th>
+                <th>Fuente donde se encontró</th>
+                <th>Argumentos que sustentan su falsedad</th>
+                <th>Evidencia documental</th>
+                <th>Fuentes verificadas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>Hernan Camilo Bocanegra Guevara</strong><br>
+                  <span class="muted">(Modalidad individual)</span>
+                </td>
+                <td>
+                  <em>«¡Urgente! Están asaltando a domicilio con orden judicial, conocen hasta tu número de cédula»</em>
+                </td>
+                <td>
+                  Grupos públicos de Facebook y cadenas reenviadas por WhatsApp en Colombia (abril – mayo de 2026)
+                </td>
+                <td>
+                  <ol class="compact-list">
+                    <li>La Policía Nacional nunca publicó el panfleto y sus logotipos fueron usurpados.</li>
+                    <li>Contradice la Ley 906 de 2004 sobre requisitos legales para allanamientos y órdenes judiciales.</li>
+                    <li>Carece de fecha, número de comunicado y unidad emisora.</li>
+                    <li>Es una cadena reciclada desde 2011 en varios países.</li>
+                  </ol>
+                </td>
+                <td>
+                  Confirmación directa de la Oficina de Prensa de la Dirección General de la Policía Nacional, ausencia del boletín en el archivo de prensa de <code>policia.gov.co</code> y texto legal de los arts. 219 y 220 del Código de Procedimiento Penal.
+                </td>
+                <td>
+                  <ul class="compact-list">
+                    <li>Portal oficial Policía Nacional de Colombia (<code>policia.gov.co</code>)</li>
+                    <li>Ley 906 de 2004, arts. 219–220 (Función Pública / Secretaría del Senado)</li>
+                    <li>Reporte periodístico con pronunciamiento oficial de la Policía Nacional en <em>La Silla Vacía</em></li>
+                  </ul>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 4: PATRONES Y FUENTES ==================== -->
+    <section id="patrones" class="wiki-section active-section">
+      <div class="section-header">
+        <span class="section-tag">Página 4 · Síntesis y Rigor Documental</span>
+        <h2>Patrones de Desinformación y Bibliografía Verificable</h2>
+      </div>
+
+      <article class="card">
+        <h3>Patrones comunes de desinformación identificados</h3>
+        <p class="lead-text">
+          A partir del análisis del caso seleccionado y de la exploración preliminar de bulos sobre la fuerza pública en Colombia, se identifican cinco técnicas recurrentes de desinformación:
+        </p>
+
+        <div class="patterns-grid">
+          <div class="pattern-card">
+            <span class="pattern-num">01</span>
+            <h4>Suplantación de identidad institucional (falsa autoridad)</h4>
+            <p>
+              Se insertan escudos oficiales de la Policía Nacional y de programas comunitarios para fabricar credibilidad visual inmediata y lograr que el lector confíe sin verificar la procedencia del archivo.
+            </p>
+          </div>
+
+          <div class="pattern-card">
+            <span class="pattern-num">02</span>
+            <h4>Lenguaje alarmista y apelación al miedo</h4>
+            <p>
+              El uso de encabezados en mayúsculas o signos de exclamación como <em>«¡URGENTE!»</em> busca activar una respuesta emocional de temor (inseguridad en el hogar) que bloquea el juicio crítico del receptor.
+            </p>
+          </div>
+
+          <div class="pattern-card">
+            <span class="pattern-num">03</span>
+            <h4>Exhortación imperativa a viralizar</h4>
+            <p>
+              Cierres como <em>«¡Hay que reenviar y cuidarnos!»</em> presionan al usuario para compartir la cadena en grupos familiares y vecinales antes de contrastar los datos.
+            </p>
+          </div>
+
+          <div class="pattern-card">
+            <span class="pattern-num">04</span>
+            <h4>Descontextualización temporal y geográfica</h4>
+            <p>
+              El mensaje omite fechas, ciudades y nombres de autoridades responsables, lo que permite que la misma imagen sea reutilizada durante años en distintos países y coyunturas sin perder apariencia de actualidad.
+            </p>
+          </div>
+
+          <div class="pattern-card">
+            <span class="pattern-num">05</span>
+            <h4>Mezcla de datos verosímiles con premisas falsas</h4>
+            <p>
+              Se mencionan elementos reales (como la existencia de órdenes judiciales o la cédula de ciudadanía) combinados con procedimientos jurídicamente imposibles para confundir a ciudadanos sin formación legal.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3>Bibliografía y fuentes oficiales verificables</h3>
+        <p class="lead-text">
+          Todas las fuentes empleadas son de acceso público y verificable:
+        </p>
+
+        <div class="biblio-list">
+          <div class="biblio-item">
+            <p class="citation-text" id="cit-1">
+              <strong>Congreso de la República de Colombia.</strong> (2004, 31 de agosto). <em>Ley 906 de 2004: Por la cual se expide el Código de Procedimiento Penal</em> (Artículos 219 y 220: Procedencia y fundamento de los registros y allanamientos). Gestor Normativo de Función Pública / Secretaría del Senado.
+            </p>
+            <div class="biblio-actions">
+              <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=14787" target="_blank" rel="noopener noreferrer" class="btn-link">Enlace oficial (Función Pública)</a>
+              <a href="http://www.secretariasenado.gov.co/senado/basedoc/ley_0906_2004_pr005.html" target="_blank" rel="noopener noreferrer" class="btn-link">Enlace alterno (Secretaría del Senado)</a>
+              <button type="button" class="btn-copy" data-citation="cit-1">Copiar cita</button>
+            </div>
+          </div>
+
+          <div class="biblio-item">
+            <p class="citation-text" id="cit-2">
+              <strong>Policía Nacional de Colombia.</strong> (s. f.). <em>Portal institucional oficial y sección de alertas contra noticias falsas (Fake News)</em>.
+            </p>
+            <div class="biblio-actions">
+              <a href="https://www.policia.gov.co" target="_blank" rel="noopener noreferrer" class="btn-link">Portal oficial (policia.gov.co)</a>
+              <a href="https://www.policia.gov.co/noticia/fake-news" target="_blank" rel="noopener noreferrer" class="btn-link">Sección Fake News</a>
+              <button type="button" class="btn-copy" data-citation="cit-2">Copiar cita</button>
+            </div>
+          </div>
+
+          <div class="biblio-item">
+            <p class="citation-text" id="cit-3">
+              <strong>La Silla Vacía.</strong> (2023, 12 de octubre). <em>Detector: comunicado sobre supuestos asaltos a domicilios es un montaje</em> [Pronunciamiento de la Oficina de Prensa de la Dirección General de la Policía Nacional desmintiendo la autenticidad del panfleto].
+            </p>
+            <div class="biblio-actions">
+              <a href="https://www.lasillavacia.com/detector-de-mentiras/falso/detector-comunicado-sobre-supuestos-asaltos-a-domicilios-es-un-montaje/" target="_blank" rel="noopener noreferrer" class="btn-link">Consultar verificación</a>
+              <button type="button" class="btn-copy" data-citation="cit-3">Copiar cita</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="wiki-footer">
+    <div class="container footer-content">
+      <p><strong>Wiki Académica · Análisis de Textos Informativos (Parte I)</strong></p>
+      <p>Elaborado por Hernan Camilo Bocanegra Guevara · Curso: Habilidades para lecto-escritura · 2026</p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const sections = document.querySelectorAll(".wiki-section");
+      const searchInput = document.getElementById("wikiSearch");
+      const progressBar = document.getElementById("readingProgress");
+
+      // 1. Navegación por pestañas tipo Wiki
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-target");
+
+          tabButtons.forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+
+          sections.forEach((sec) => {
+            if (target === "all" || sec.id === target) {
+              sec.classList.add("active-section");
+            } else {
+              sec.classList.remove("active-section");
+            }
+          });
+
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      // 2. Acordeón interactivo para los argumentos de verificación
+      const accordionHeaders = document.querySelectorAll(".accordion-header");
+      accordionHeaders.forEach((header) => {
+        header.addEventListener("click", () => {
+          const item = header.parentElement;
+          const icon = header.querySelector(".acc-icon");
+          item.classList.toggle("open");
+          icon.textContent = item.classList.contains("open") ? "−" : "+";
+        });
+      });
+
+      // Botón para expandir o contraer todos los argumentos
+      const toggleAllBtn = document.getElementById("toggleAllArgs");
+      if (toggleAllBtn) {
+        toggleAllBtn.addEventListener("click", () => {
+          const items = document.querySelectorAll(".accordion-item");
+          const anyClosed = Array.from(items).some((it) => !it.classList.contains("open"));
+          items.forEach((it) => {
+            const icon = it.querySelector(".acc-icon");
+            if (anyClosed) {
+              it.classList.add("open");
+              icon.textContent = "−";
+            } else {
+              it.classList.remove("open");
+              icon.textContent = "+";
+            }
+          });
+        });
+      }
+
+      // 3. Copiar cita bibliográfica al portapapeles
+      const copyButtons = document.querySelectorAll(".btn-copy");
+      copyButtons.forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const citId = btn.getAttribute("data-citation");
+          const citElement = document.getElementById(citId);
+          if (!citElement) return;
+
+          const text = citElement.innerText.trim();
+          try {
+            await navigator.clipboard.writeText(text);
+            const originalText = btn.textContent;
+            btn.textContent = "¡Cita copiada!";
+            setTimeout(() => {
+              btn.textContent = originalText;
+            }, 1800);
+          } catch (err) {
+            alert("No se pudo copiar automáticamente. Selecciona el texto manualmente.");
+          }
+        });
+      });
+
+      // 4. Buscador en tiempo real dentro de la Wiki
+      searchInput.addEventListener("input", () => {
+        const query = searchInput.value.trim().toLowerCase();
+
+        // Limpiar resaltados previos
+        document.querySelectorAll("mark.search-hit").forEach((mark) => {
+          const parent = mark.parentNode;
+          parent.replaceChild(document.createTextNode(mark.textContent), mark);
+          parent.normalize();
+        });
+
+        if (!query) return;
+
+        // Mostrar todas las secciones mientras se busca
+        sections.forEach((sec) => sec.classList.add("active-section"));
+        tabButtons.forEach((b) => {
+          const isAll = b.getAttribute("data-target") === "all";
+          b.classList.toggle("active", isAll);
+          b.setAttribute("aria-selected", isAll ? "true" : "false");
+        });
+
+        // Resaltar coincidencias en párrafos, celdas y listas
+        const searchableElements = document.querySelectorAll(
+          ".main-content p, .main-content li, .main-content td, .main-content h4"
+        );
+
+        searchableElements.forEach((el) => {
+          highlightTextNodes(el, query);
+        });
+      });
+
+      function highlightTextNodes(element, query) {
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null);
+        const nodes = [];
+        let currentNode;
+        while ((currentNode = walker.nextNode())) {
+          if (currentNode.nodeValue.toLowerCase().includes(query)) {
+            nodes.push(currentNode);
+          }
+        }
+
+        nodes.forEach((textNode) => {
+          const text = textNode.nodeValue;
+          const lower = text.toLowerCase();
+          const index = lower.indexOf(query);
+          if (index === -1) return;
+
+          const before = document.createTextNode(text.slice(0, index));
+          const match = document.createElement("mark");
+          match.className = "search-hit";
+          match.textContent = text.slice(index, index + query.length);
+          const after = document.createTextNode(text.slice(index + query.length));
+
+          const parent = textNode.parentNode;
+          parent.insertBefore(before, textNode);
+          parent.insertBefore(match, textNode);
+          parent.insertBefore(after, textNode);
+          parent.removeChild(textNode);
+        });
+      }
+
+      // 5. Barra superior de progreso de lectura
+      window.addEventListener("scroll", () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        progressBar.style.width = `${percent}%`;
+      });
+    });
+  </script>
+</body>
+</html>
